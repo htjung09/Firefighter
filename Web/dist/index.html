@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1420">
+  <meta name="description" content="학교 화재를 살펴보고 알맞은 소화용구를 골라 직접 조작하는 Meta Quest 웹 훈련">
+  <title>Firefighter | 화재 대응 훈련</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./" aria-label="Firefighter 처음 화면">
+      <span class="brand-mark" aria-hidden="true"></span><span>FIREFIGHTER</span>
+    </a>
+    <div class="platform"><span class="platform-dot" aria-hidden="true"></span><span id="xr-status" role="status">AR 지원 확인 중</span></div>
+    <button class="button primary" id="xr-enter" type="button" aria-describedby="xr-status" disabled>Quest AR 시작</button>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>학교 화재 대응 훈련</h1>
+        <p>현장을 관찰하고, 소화용구를 골라 직접 사용해 보세요.</p>
+      </div>
+      <button class="button secondary" id="records" type="button">훈련 기록</button>
+    </div>
+    <div class="layout">
+      <nav class="lessons" aria-label="훈련 장소">
+        <h2>훈련 장소</h2>
+        <div id="lessons"></div>
+      </nav>
+      <article class="training" aria-label="화재 훈련">
+        <div class="viewport" id="viewport">
+          <canvas id="view" aria-label="선택한 화재 현장의 3차원 모형"></canvas>
+          <div class="world-fallback" id="world-fallback" hidden aria-hidden="true"><i></i><b></b></div>
+          <div class="world-label">
+            <span id="stage-id">과학실</span>
+            <strong id="stage-title">종이가 든 휴지통</strong>
+          </div>
+          <div class="timer" aria-label="남은 시간"><span>남은 시간</span><strong id="timer">1:30</strong></div>
+          <div class="view-footer">
+            <span id="view-tip">불 주변 단서를 살펴보세요.</span>
+            <span class="simulation">가상 훈련</span>
+          </div>
+        </div>
+        <div class="step-track" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <section id="controls" class="controls" aria-label="단서와 조작 안내"></section>
+      </article>
+    </div>
+    <aside class="safety">
+      <span class="safety-icon" aria-hidden="true">!</span>
+      <div><strong>실제 화재 때는 대피가 우선입니다.</strong><p>불이 커지거나 연기가 많으면 안전한 곳으로 대피하고 119에 신고하세요. 훈련 중에는 주위를 확인하고 제자리에서 조작하세요.</p></div>
+    </aside>
+    <footer>
+      <a href="https://m.kywa.or.kr/notice/notice_view.do?no=34218&amp;page=notice" target="_blank" rel="noopener">화재별 소화기 안내</a>
+      <a href="https://www.119.go.kr/Center119/mobile/sense02_02.do" target="_blank" rel="noopener">소화기와 투척용구 사용법</a>
+      <a href="https://www.119sev.go.kr/common/notice/notice05_view.php?bm_id=2&amp;idx=93&amp;page=1" target="_blank" rel="noopener">K급 소화기 안내</a>
+      <a href="https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000233388" target="_blank" rel="noopener">화재안전기술기준</a>
+    </footer>
+    <p class="sr-only" id="announcer" role="status"></p>
+  </main>
+</body>
+</html>
+

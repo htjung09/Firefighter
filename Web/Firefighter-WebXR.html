@@ -1,0 +1,1454 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1420">
+  <meta name="description" content="학교 화재를 살펴보고 알맞은 소화용구를 골라 직접 조작하는 Meta Quest 웹 훈련">
+  <title>Firefighter | 화재 대응 훈련</title>
+  <style>
+:root {
+  color-scheme: dark;
+  font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  color: #eef4f7;
+  background: #0b1420;
+  --subtle: #a4b7c9;
+  --border: #263748;
+  --panel: #111e2c;
+  --accent: #ffae65;
+  --mint: #8de3c4;
+}
+
+* {box-sizing:border-box}
+body {margin:0; min-width:320px}
+[hidden] {display:none!important}
+button {font:inherit; color:inherit}
+a {color:inherit}
+button:focus-visible, a:focus-visible {outline:3px solid #95e4d3; outline-offset:3px}
+button:not(:disabled) {cursor:pointer}
+
+.top {
+  display:flex; align-items:center; gap:1rem; padding:.85rem max(1.15rem, calc((100% - 1160px)/2));
+  border-bottom:1px solid var(--border); min-height:67px; background:#0e1a27;
+}
+.brand {display:flex; align-items:center; gap:.65rem; letter-spacing:.12em; font-size:1rem; font-weight:850; text-decoration:none; white-space:nowrap}
+.brand-mark {position:relative; width:26px; height:28px; border:2px solid var(--accent); border-radius:7px 7px 11px 11px}
+.brand-mark:after {content:""; position:absolute; inset:5px 7px 6px; transform:rotate(38deg); border-radius:100% 25% 60% 60%; background:var(--accent)}
+.platform {margin-left:auto; color:var(--subtle); font-size:.86rem; display:flex; align-items:center; gap:.5rem}
+.platform-dot {width:7px; height:7px; border-radius:50%; background:#657c92}
+.platform.ready .platform-dot {background:var(--mint)}
+.button {display:inline-flex; justify-content:center; align-items:center; text-align:center; min-height:43px; padding:.59rem .95rem; border-radius:8px; border:1px solid transparent; font-weight:750; white-space:nowrap}
+.button:disabled {cursor:default; opacity:.55}
+.primary {background:var(--accent); color:#211407}
+.primary:hover:not(:disabled) {background:#ffc18c}
+.secondary {border-color:#35485b; background:#172637}
+.secondary:hover:not(:disabled) {background:#253b50}
+.quiet {background:transparent; color:var(--subtle); border-color:#334353}
+.quiet:hover:not(:disabled) {color:#eef4f7; background:#1a2a3a}
+.danger {color:#ffaaa5}
+
+.wrap {max-width:1198px; padding:0 1.2rem 1.6rem; margin:auto}
+.intro {display:flex; justify-content:space-between; align-items:flex-end; gap:1rem; margin:2.2rem 0 1.65rem}
+.intro h1 {font-size:clamp(1.83rem, 4vw, 2.84rem); line-height:1.12; margin:0; letter-spacing:-.055em}
+.intro p {font-size:1rem; margin:.65rem 0 0; color:var(--subtle)}
+.layout {display:grid; grid-template-columns:248px minmax(0,1fr); gap:1rem; align-items:start}
+.lessons, .training {border:1px solid var(--border); border-radius:14px; overflow:hidden; background:var(--panel)}
+.lessons {padding:1.05rem .8rem}
+.lessons h2 {font-size:.92rem; margin:0 .4rem .8rem; letter-spacing:-.02em}
+.lesson {display:flex; text-align:left; width:100%; gap:.72rem; align-items:center; border:1px solid transparent; border-radius:9px; padding:.63rem .51rem; margin:.28rem 0; background:transparent}
+.lesson:hover {background:#1b2b3c}
+.lesson.active {border-color:#57513f; background:#272a2b}
+.lesson-icon {display:grid; place-items:center; min-width:37px; height:36px; border-radius:8px; background:#213346; color:var(--lesson-ink); font-size:.88rem; font-weight:860}
+.lesson-name {display:block; font-size:.94rem; font-weight:790; line-height:1.3}
+.lesson-desc {display:block; font-size:.79rem; color:var(--subtle); margin-top:.23rem; line-height:1.4}
+.completed {margin-left:auto; color:var(--mint); font-weight:900}
+.viewport {height:clamp(260px,36vw,405px); position:relative; overflow:hidden; isolation:isolate; background:#101c29; border-bottom:1px solid var(--border)}
+.viewport:before {content:""; position:absolute; inset:0; pointer-events:none; z-index:1; background:linear-gradient(180deg, #0e1823e0 0%, transparent 34%, transparent 75%, #101927be 100%)}
+#view {position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; outline-offset:-4px}
+.world-label, .timer, .view-footer {position:absolute; z-index:2; pointer-events:none}
+.world-label {left:1.05rem; top:.9rem; display:grid; gap:.22rem}
+.world-label span {font-size:.83rem; color:var(--scenario-ink, var(--accent)); font-weight:750}
+.world-label strong {font-size:clamp(1rem, 2.4vw, 1.4rem); letter-spacing:-.028em}
+.timer {right:1.02rem; top:.92rem; display:grid; justify-items:end; gap:.15rem}
+.timer span {color:var(--subtle); font-size:.76rem}
+.timer strong {font-variant-numeric:tabular-nums; font-size:1.45rem; line-height:1}
+.timer.urgent strong {color:#ff998f}
+.view-footer {bottom:.7rem; left:1.05rem; right:1.05rem; display:flex; justify-content:space-between; align-items:center; color:#d5e5ef; gap:1rem; font-size:.85rem}
+.simulation {white-space:nowrap; font-size:.74rem; color:#b9c8d4; border:1px solid #40576b; border-radius:30px; padding:.29rem .6rem; background:#152435}
+.world-fallback {position:absolute; inset:0; background:radial-gradient(ellipse at 54% 62%,#462d24,#101924 52%)}
+.world-fallback i {position:absolute; left:48%; top:44%; background:#ff8d37; width:4.1rem; height:5.15rem; border-radius:78% 22% 57% 45%; transform:rotate(39deg); box-shadow:0 0 50px #e478427d}
+.world-fallback b {position:absolute; top:68%; left:34%; width:34%; height:8%; background:#ad7958; border-bottom:6px solid #6c4534}
+.step-track {display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:0; padding:.72rem 1rem 0}
+.step-track span {height:3px; background:#2b3c4c; border-radius:2px}
+.step-track span.current {background:var(--accent)}
+.step-track span.done {background:var(--mint)}
+.controls {padding:1rem 1.05rem 1.12rem; min-height:205px}
+.control-heading {display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; margin:0 0 .7rem}
+.controls h2 {font-size:1.16rem; margin:0; letter-spacing:-.04em}
+.controls p {line-height:1.55; color:var(--subtle); margin:.35rem 0 .7rem}
+.controls .status-title {color:var(--result-ink)}
+.grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.58rem; margin:.6rem 0}
+.card {display:flex; flex-direction:column; align-items:flex-start; text-align:left; min-height:65px; padding:.63rem .72rem; border:1px solid #304357; border-radius:9px; background:#182737; gap:.3rem}
+.card:hover {background:#24384b}
+.card strong {color:var(--card-ink, #edf4f8)}
+.card small {font-size:.84rem; line-height:1.46; color:var(--subtle)}
+.card.revealed {border-color:#427166}
+.actions {display:flex; flex-wrap:wrap; gap:.55rem; margin-top:.7rem}
+.equipment-help {border-left:3px solid var(--scenario-ink, var(--accent)); padding:.56rem .75rem; margin:.65rem 0; background:#142535; color:#d3e0ec; line-height:1.5; border-radius:0 6px 6px 0}
+.spray-areas {display:grid; grid-template-columns:repeat(3,1fr); gap:.44rem; margin:.76rem 0}
+.spray {position:relative; overflow:hidden; min-width:0; touch-action:none; user-select:none; background:#192a3c}
+.spray span {z-index:1; position:relative}
+.spray i {position:absolute; inset:0 auto 0 0; width:0; background:#315950; transition:width 60ms ease; pointer-events:none}
+.supply {height:5px; background:#253748; margin:.58rem 0; border-radius:4px; overflow:hidden}
+.supply span {display:block; width:100%; height:100%; background:var(--scenario-ink,var(--accent))}
+.result-list {list-style:none; padding:0; margin:.6rem 0}
+.result-list li {display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.6rem .12rem; border-bottom:1px solid var(--border)}
+.result-list li span {color:var(--subtle); font-size:.88rem}
+.safety {display:flex; gap:.75rem; align-items:flex-start; margin:1.12rem 0 0; padding:.9rem .95rem; background:#141f2a; border:1px solid #37414a; border-radius:10px}
+.safety-icon {display:grid; place-items:center; border:1px solid #aa754a; color:#ffb480; width:24px; height:24px; border-radius:50%; flex:none; font-weight:800}
+.safety strong {font-size:.91rem}
+.safety p {color:var(--subtle); margin:.22rem 0 0; font-size:.84rem; line-height:1.52}
+footer {display:flex; flex-wrap:wrap; gap:1rem; padding:1rem 0 0; color:var(--subtle); font-size:.83rem}
+.sr-only {position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+
+@media (max-width:780px) {
+  .intro {margin:1.5rem 0 1.25rem}
+  .layout {grid-template-columns:minmax(0,1fr)}
+  .lessons {padding:.74rem .66rem}
+  #lessons {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.16rem .35rem}
+  .lesson {padding:.42rem}
+  .top {flex-wrap:wrap}
+  .platform {order:3;flex-basis:100%;margin-left:0}
+  .top > .button {margin-left:auto}
+  .lesson-desc {line-height:1.25}
+}
+@media (max-width:440px) {
+  .wrap {padding-inline:.7rem}
+  .intro {align-items:flex-start; flex-direction:column; gap:.72rem}
+  .intro .button {min-height:36px}
+  .brand {letter-spacing:.07em}
+  .lesson {gap:.46rem}
+  .lesson-name {font-size:.85rem}
+  .lesson-icon {min-width:31px;height:31px}
+  .lesson-desc {font-size:.73rem}
+  .controls {padding-inline:.77rem}
+}
+@media (prefers-reduced-motion:reduce) {*, *::before, *::after {transition:none!important}}
+
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#" aria-label="Firefighter 처음 화면">
+      <span class="brand-mark" aria-hidden="true"></span><span>FIREFIGHTER</span>
+    </a>
+    <div class="platform"><span class="platform-dot" aria-hidden="true"></span><span id="xr-status" role="status">AR 지원 확인 중</span></div>
+    <button class="button primary" id="xr-enter" type="button" aria-describedby="xr-status" disabled>Quest AR 시작</button>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>학교 화재 대응 훈련</h1>
+        <p>현장을 관찰하고, 소화용구를 골라 직접 사용해 보세요.</p>
+      </div>
+      <button class="button secondary" id="records" type="button">훈련 기록</button>
+    </div>
+    <div class="layout">
+      <nav class="lessons" aria-label="훈련 장소">
+        <h2>훈련 장소</h2>
+        <div id="lessons"></div>
+      </nav>
+      <article class="training" aria-label="화재 훈련">
+        <div class="viewport" id="viewport">
+          <canvas id="view" aria-label="선택한 화재 현장의 3차원 모형"></canvas>
+          <div class="world-fallback" id="world-fallback" hidden aria-hidden="true"><i></i><b></b></div>
+          <div class="world-label">
+            <span id="stage-id">과학실</span>
+            <strong id="stage-title">종이가 든 휴지통</strong>
+          </div>
+          <div class="timer" aria-label="남은 시간"><span>남은 시간</span><strong id="timer">1:30</strong></div>
+          <div class="view-footer">
+            <span id="view-tip">불 주변 단서를 살펴보세요.</span>
+            <span class="simulation">가상 훈련</span>
+          </div>
+        </div>
+        <div class="step-track" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <section id="controls" class="controls" aria-label="단서와 조작 안내"></section>
+      </article>
+    </div>
+    <aside class="safety">
+      <span class="safety-icon" aria-hidden="true">!</span>
+      <div><strong>실제 화재 때는 대피가 우선입니다.</strong><p>불이 커지거나 연기가 많으면 안전한 곳으로 대피하고 119에 신고하세요. 훈련 중에는 주위를 확인하고 제자리에서 조작하세요.</p></div>
+    </aside>
+    <footer>
+      <a href="https://m.kywa.or.kr/notice/notice_view.do?no=34218&amp;page=notice" target="_blank" rel="noopener">화재별 소화기 안내</a>
+      <a href="https://www.119.go.kr/Center119/mobile/sense02_02.do" target="_blank" rel="noopener">소화기와 투척용구 사용법</a>
+      <a href="https://www.119sev.go.kr/common/notice/notice05_view.php?bm_id=2&amp;idx=93&amp;page=1" target="_blank" rel="noopener">K급 소화기 안내</a>
+      <a href="https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000233388" target="_blank" rel="noopener">화재안전기술기준</a>
+    </footer>
+    <p class="sr-only" id="announcer" role="status"></p>
+  </main>
+<script>
+(()=>{
+"use strict";
+const equipment = {
+  powder: { name: "ABC 분말소화기", label: "A · B · C", ink: "#ffb56f",
+    procedure: "안전핀을 뽑고 호스 끝을 잡아요. 불꽃의 밑부분을 향해 레버를 누르며 좌우로 고르게 분사해요.",
+    principle: "ABC 분말은 연소의 연쇄반응을 억제해요. 타는 고체 표면을 덮어 연소가 이어지기 어렵게도 해요." },
+  co2: { name: "CO₂ 소화기", label: "B · C", ink: "#99ccff",
+    procedure: "C 표시를 확인하고 안전핀을 뽑아요. 혼의 지정 손잡이를 잡고 장비의 불이 시작된 부분을 향해 분사해요. 차가워지는 방출부는 잡지 않아요.",
+    principle: "CO₂는 불꽃 주변의 산소 농도를 낮춰요. 방출부가 차가워질 수 있으니 실제 제품의 지정 손잡이를 잡아요." },
+  wet: { name: "K급 습식 소화기", label: "K", ink: "#8de3c4",
+    procedure: "열원을 안전하게 끌 수 있으면 차단해요. 안전핀을 뽑고 노즐을 잡아 기름 표면에 약제를 고르게 분사해요. 물을 붓거나 냄비를 옮기지 않아요.",
+    principle: "습식 약제가 뜨거운 식용유를 냉각해요. 비누화로 생긴 표면 막은 산소 접촉과 재발화를 줄여요." },
+  bottle: { name: "투척용 소화용구", label: "A · 훈련용", ink: "#e9b9fb",
+    procedure: "A급 표시를 확인해요. 보관함을 열고 용기를 꺼내 이 훈련의 표시된 단단한 받침을 향해 던져요. 실제 제품의 투척 위치는 제품 표시를 따르세요.",
+    principle: "이 훈련의 용기는 A급 표시가 있는 수계 제품이에요. 용기가 깨지면 퍼진 약제가 타는 종이를 식혀요. 실제 제품마다 라벨과 사용법을 확인해요." }
+};
+
+const scenarios = [
+  { title: "과학실", incident: "종이가 든 휴지통", type: "A", ink: "#ffb56f", tool: "powder",
+    facts: ["불이 붙은 건 휴지통 속 종이예요.", "주변에 전원이 연결된 기기나 조리유는 없어요."] },
+  { title: "컴퓨터실", incident: "전원이 켜진 멀티탭", type: "C", ink: "#99ccff", tool: "co2",
+    facts: ["멀티탭 표시등이 켜져 있어요.", "컴퓨터 전원 케이블이 아직 연결돼 있어요."] },
+  { title: "축제 먹거리 부스", incident: "과열된 튀김 냄비", type: "K", ink: "#8de3c4", tool: "wet",
+    facts: ["냄비의 식용유 표면이 타고 있어요.", "튀김을 만드는 동안 조리유가 과열됐어요."] },
+  { title: "투척 훈련", incident: "종이 화재와 A급 라벨", type: "A", ink: "#e9b9fb", tool: "bottle", throwOnly: true,
+    facts: ["종이에서 시작된 작은 가상 화재예요.", "연습용 투척 용기의 라벨에 A급 표시가 있어요."] }
+];
+
+const safety = "실제 화재에서는 주변에 알리고 퇴로를 확보하세요. 불이 커지거나 연기가 많으면 곧바로 대피하고 안전한 곳에서 119에 신고하세요.";
+
+function grade(type, tool) {
+  if (type === "A" && (tool === "powder" || tool === "bottle")) return "correct";
+  if (type === "C" && (tool === "co2" || tool === "powder")) return "correct";
+  if (type === "K" && tool === "wet") return "correct";
+  if ((type === "C" || type === "K") && tool === "bottle") return "hazard";
+  if (type === "C" && tool === "wet") return "hazard";
+  return "unsuitable";
+}
+
+function mismatch(type, tool, rating) {
+  if (rating === "hazard" && type === "C") return "이 수계 제품에는 C 표시가 없어요. 전기가 흐르는 설비에서는 감전 위험이 있어요.";
+  if (rating === "hazard") return "뜨거운 식용유에 수계 약제를 쓰면 기름이 튀고 불이 번질 수 있어요.";
+  if (type === "K") return "K 표시가 있는 제품을 고르세요. 식용유를 식히고 표면을 덮어야 재발화를 줄일 수 있어요.";
+  if (tool === "co2") return "CO₂가 사라진 뒤 종이에 열이 남으면 불이 붙을 수 있어요. A 표시를 확인하세요.";
+  return "훈련용 제품에 A 표시가 있는지 확인하고 다시 선택해 보세요.";
+}
+
+const duration = 90;
+const supply = 16;
+const green = "#8de3c4";
+const pale = "#c0ccda";
+const warning = "#ff8e87";
+
+class Drill {
+  constructor(onChange = () => {}) {
+    this.onChange = onChange;
+    this.records = Array(4).fill(null);
+    this.id = 0;
+    this.begin(0);
+  }
+
+  get scenario() { return scenarios[this.id]; }
+  get seconds() { return Math.ceil(Math.max(0, this.remaining)); }
+  get visibleTools() { return this.scenario.throwOnly ? ["bottle"] : Object.keys(equipment); }
+  get needsHeatOff() { return this.scenario.type === "K" && this.tool === "wet" && !this.heatOff; }
+
+  begin(id) {
+    if (!Number.isInteger(id) || !scenarios[id]) return;
+    this.id = id;
+    this.page = "observe";
+    this.seen = [false, false];
+    this.tool = null;
+    this.pinOut = false;
+    this.heatOff = false;
+    this.remaining = duration;
+    this.agent = supply;
+    this.zones = [0, 0, 0];
+    this.result = null;
+    this.onChange();
+  }
+
+  reveal(index) {
+    if (this.page !== "observe" || (index !== 0 && index !== 1)) return;
+    this.seen[index] = true;
+    this.onChange();
+  }
+
+  openTools() {
+    if (this.page !== "observe" || this.seen.includes(false)) return;
+    this.page = "tools";
+    this.onChange();
+  }
+
+  collect(key) {
+    if (this.page !== "tools" || !this.visibleTools.includes(key)) return;
+    this.tool = key;
+    this.pinOut = false;
+    this.agent = supply;
+    this.zones = [0, 0, 0];
+    this.page = "operate";
+    this.onChange();
+  }
+
+  changeTool() {
+    if (this.page !== "operate") return;
+    this.page = "tools";
+    this.tool = null;
+    this.zones = [0, 0, 0];
+    this.onChange();
+  }
+
+  pullPin() {
+    if (this.page !== "operate" || this.tool === "bottle" || this.pinOut || this.needsHeatOff) return;
+    this.pinOut = true;
+    this.onChange();
+  }
+
+  cutHeat() {
+    if (this.page !== "operate" || !this.needsHeatOff) return;
+    this.heatOff = true;
+    this.onChange();
+  }
+
+  finish(kind, title, detail) {
+    const correct = kind === "success";
+    const key = correct ? this.tool : this.scenario.tool;
+    this.page = "result";
+    this.result = { kind, title, detail, key, ink: correct ? green : kind === "hazard" ? warning : pale };
+    if (correct || this.records[this.id]?.kind !== "success") this.records[this.id] = this.result;
+    this.onChange();
+  }
+
+  evacuate() {
+    if (this.page === "result" || this.page === "records") return;
+    this.finish("exit", "안전한 곳으로 대피", "불이 커지거나 연기가 많으면 직접 진화보다 대피가 우선이에요.");
+  }
+
+  tick(dt, zone = -1, firing = false) {
+    if (this.page === "result" || this.page === "records") return;
+    this.remaining -= dt;
+    if (this.remaining <= 0) {
+      this.finish("exit", "훈련 시간 종료", "진화하기 어려운 상황에서는 대피해 안전한 곳에서 신고하세요.");
+      return;
+    }
+    if (this.page !== "operate" || !this.pinOut || !firing || this.tool === "bottle") return;
+    this.agent = Math.max(0, this.agent - dt);
+    if (zone >= 0 && zone <= 2) {
+      const rating = grade(this.scenario.type, this.tool);
+      if (rating !== "correct") {
+        this.finish(rating, rating === "hazard" ? "위험한 선택" : "적응 화재를 확인하세요", mismatch(this.scenario.type, this.tool, rating));
+        return;
+      }
+      this.zones[zone] = Math.min(1, this.zones[zone] + dt * (this.tool === "wet" ? 0.76 : 0.92));
+      if (this.zones.every(area => area === 1)) this.succeed();
+    }
+    if (this.agent <= 0 && this.page === "operate") {
+      this.finish("retry", "약제를 다 썼어요", this.tool === "wet" ?
+        "노즐로 기름 표면을 조준하고 세 구역에 약제를 고르게 덮어 보세요." :
+        "불꽃 아래를 조준하고 좌우로 고르게 분사해 보세요.");
+    }
+  }
+
+  bottleHit(hit) {
+    if (this.page !== "operate" || this.tool !== "bottle") return;
+    if (!hit) {
+      this.finish("retry", "목표를 벗어났어요", "불 아래의 표시된 단단한 받침을 향해 손목을 움직이며 놓아 보세요.");
+      return;
+    }
+    const rating = grade(this.scenario.type, this.tool);
+    if (rating === "correct") this.succeed();
+    else this.finish(rating, "이 화재에는 위험한 용구예요", mismatch(this.scenario.type, this.tool, rating));
+  }
+
+  succeed() {
+    this.finish("success", "가상 화재를 진화했어요", this.scenario.type === "C" && this.tool === "powder" ?
+      "이 ABC 분말소화기에도 C 표시가 있어 전기가 흐르는 설비에 적응성이 있어요. C 표시가 있는 CO₂ 소화기도 사용할 수 있어요." :
+      "화재 단서와 소화용구의 적응 표시가 맞았어요. 실제로는 재발화 여부에 유의하며 안전한 곳으로 이동하세요.");
+  }
+
+  showRecords() {
+    this.page = "records";
+    this.onChange();
+  }
+}
+
+const identity = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+
+const add = (a,b) => a.map((v,i)=>v+b[i]);
+const sub = (a,b) => a.map((v,i)=>v-b[i]);
+const scale = (a,k) => a.map(v=>v*k);
+const dot = (a,b) => a.reduce((s,v,i)=>s+v*b[i],0);
+const length = a => Math.hypot(...a);
+const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const unit = a => scale(a,1/(length(a)||1));
+
+function mul(a,b) {
+  const out = new Float32Array(16);
+  for (let i=0;i<4;i++) for (let j=0;j<4;j++)
+    out[i*4+j] = a[j]*b[i*4]+a[j+4]*b[i*4+1]+a[j+8]*b[i*4+2]+a[j+12]*b[i*4+3];
+  return out;
+}
+
+function frame(x,y,z,p) {
+  return new Float32Array([...x,0,...y,0,...z,0,...p,1]);
+}
+
+function affine(p, size=[1,1,1], yaw=0) {
+  const c=Math.cos(yaw), s=Math.sin(yaw);
+  return frame([c*size[0],0,-s*size[0]],[0,size[1],0],[s*size[2],0,c*size[2]],p);
+}
+
+function desktopCamera(aspect) {
+  const eye=[.08,1.54,0], back=unit(sub(eye,[.52,.82,-2.56]));
+  const right=unit(cross([0,1,0],back)), up=cross(back,right);
+  const view=new Float32Array([
+    right[0],up[0],back[0],0,right[1],up[1],back[1],0,right[2],up[2],back[2],0,
+    -dot(right,eye),-dot(up,eye),-dot(back,eye),1
+  ]);
+  const f=1/Math.tan(52*Math.PI/360), n=.025, far=25;
+  const projection=new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]);
+  return mul(projection,view);
+}
+
+function indexedGrid(rows, cols, point) {
+  const data=[];
+  const face=(r,c)=>data.push(...point(r/rows,c/cols));
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) {
+    face(r,c);face(r+1,c);face(r+1,c+1);face(r,c);face(r+1,c+1);face(r,c+1);
+  }
+  return data;
+}
+
+function cube() {
+  const faces=[
+    [[1,0,0],[0,0,-1],[0,1,0]], [[-1,0,0],[0,0,1],[0,1,0]],
+    [[0,1,0],[1,0,0],[0,0,-1]], [[0,-1,0],[1,0,0],[0,0,1]],
+    [[0,0,1],[1,0,0],[0,1,0]], [[0,0,-1],[-1,0,0],[0,1,0]]
+  ];
+  return faces.flatMap(([n,x,y])=>indexedGrid(1,1,(r,c)=>[
+    ...add(add(scale(n,.5),scale(x,c-.5)),scale(y,r-.5)),...n,c,r
+  ]));
+}
+
+function cylinder() {
+  const side=indexedGrid(1,24,(r,c)=>{
+    const x=Math.cos(c*Math.PI*2), z=Math.sin(c*Math.PI*2);
+    return [x*.5,r-.5,z*.5,x,0,z,c,r];
+  });
+  for (const h of [-.5,.5]) for (let i=0;i<24;i++) {
+    const n=Math.sign(h);
+    for(const k of [-1,i,i+1]) {
+      const x=k<0?0:Math.cos(k*Math.PI/12)*.5,z=k<0?0:Math.sin(k*Math.PI/12)*.5;
+      side.push(x,h,z,0,n,0,x+.5,z+.5);
+    }
+  }
+  return side;
+}
+
+function sphere() {
+  return indexedGrid(10,16,(r,c)=>{
+    const t=r*Math.PI,u=c*Math.PI*2,n=[Math.sin(t)*Math.cos(u),Math.cos(t),Math.sin(t)*Math.sin(u)];
+    return [...scale(n,.5),...n,c,r];
+  });
+}
+
+const quad=indexedGrid(1,1,(r,c)=>[c-.5,r-.5,0,0,0,1,c,r]);
+const vs=`
+attribute vec3 p; attribute vec3 n; attribute vec2 uv;
+uniform mat4 vp; uniform mat4 model;
+varying vec3 norm; varying vec2 tex;
+void main() { tex=uv; norm=mat3(model)*n; gl_Position=vp*model*vec4(p,1.0); }`;
+const fs=`
+precision mediump float;
+varying vec3 norm; varying vec2 tex;
+uniform vec4 color; uniform float textured; uniform float emissive; uniform sampler2D image;
+void main() {
+  if (textured > 0.5) { gl_FragColor=texture2D(image,tex); return; }
+  float light=0.6+0.4*max(0.0,dot(normalize(norm),normalize(vec3(-0.3,1.0,0.8))));
+  gl_FragColor=vec4(color.rgb*mix(light,1.0,emissive),color.a);
+}`;
+
+function program(gl) {
+  function shader(type, code) {
+    const object=gl.createShader(type);
+    gl.shaderSource(object,code);gl.compileShader(object);
+    if (!gl.getShaderParameter(object,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(object));
+    return object;
+  }
+  const p=gl.createProgram(), a=shader(gl.VERTEX_SHADER,vs), b=shader(gl.FRAGMENT_SHADER,fs);
+  gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p);gl.deleteShader(a);gl.deleteShader(b);
+  if (!gl.getProgramParameter(p,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+
+const colours = {
+  floor:[.10,.15,.19,1], steel:[.22,.30,.35,1], wood:[.43,.25,.14,1], onyx:[.08,.12,.15,1],
+  light:[.78,.81,.80,1], paper:[.87,.81,.65,1], coal:[.30,.18,.12,1],
+  red:[.82,.10,.13,1], ring:[1,.69,.18,1], ember:[1,.25,.06,1],
+  core:[1,.80,.25,1], teal:[.38,.83,.72,1], blue:[.19,.43,.64,1]
+};
+const rgb = s => [1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255).concat(1);
+const panelBounds={x:-.65,y:1.47,z:-2.32,w:1.31,h:1.23};
+const fireCenter = level => [.69, level.type==="C" ? .851 : .91, -2.56];
+const pinCenter = (position,matrix=null) => {
+  if (!matrix) return add(position,[-.075,.05,-.038]);
+  return add(position,add(add(scale([matrix[0],matrix[1],matrix[2]],-.075),
+    scale([matrix[4],matrix[5],matrix[6]],.05)),scale([matrix[8],matrix[9],matrix[10]],-.038)));
+};
+const zoneCenters = level => [-.14,0,.14].map(x=>add(fireCenter(level),[x,0,0]));
+
+function intersect(origin,direction,z) {
+  const t=(z-origin[2])/direction[2];
+  return Number.isFinite(t) && t>0 ? add(origin,scale(direction,t)) : null;
+}
+
+function xrTarget(origin,direction,level) {
+  const point=intersect(origin,direction,fireCenter(level)[2]);
+  if (!point) return -1;
+  let nearest=-1, distance=.109;
+  for (const [i,p] of zoneCenters(level).entries()) {
+    const next=length(sub(p,point));
+    if (next<distance) { nearest=i; distance=next; }
+  }
+  return nearest;
+}
+
+function makeAnchor(matrix, floor) {
+  const forward=unit([-matrix[8],0,-matrix[10]]);
+  const yaw=Math.atan2(-forward[0],-forward[2]);
+  const pos=[matrix[12],floor ? 0 : matrix[13]-1.52,matrix[14]];
+  return {matrix:affine(pos,[1,1,1],yaw), pos, yaw};
+}
+function localPoint(world,a) {
+  const [x,y,z]=sub(world,a.pos),c=Math.cos(a.yaw),s=Math.sin(a.yaw);
+  return [c*x-s*z,y,s*x+c*z];
+}
+function localDirection(d,a) {
+  const [x,y,z]=d,c=Math.cos(a.yaw),s=Math.sin(a.yaw);
+  return [c*x-s*z,y,s*x+c*z];
+}
+
+class Scene {
+  constructor(canvas) {
+    const gl=canvas.getContext("webgl",{alpha:true,antialias:true,premultipliedAlpha:false,xrCompatible:true});
+    if (!gl) throw new Error("WebGL을 사용할 수 없어요.");
+    this.canvas=canvas;this.gl=gl;
+    this.program=program(gl);
+    this.shader={};
+    for(const key of ["p","n","uv"]) this.shader[key]=gl.getAttribLocation(this.program,key);
+    for(const key of ["vp","model","color","textured","image","emissive"]) this.shader[key]=gl.getUniformLocation(this.program,key);
+    this.shapes={};
+    for(const [name,vertices] of Object.entries({box:cube(),round:cylinder(),ball:sphere(),quad})) {
+      const buffer=gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+      this.shapes[name]={buffer,count:vertices.length/8};
+    }
+    this.panel=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,this.panel);
+    for(const f of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D,f,gl.LINEAR);
+    for(const f of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,f,gl.CLAMP_TO_EDGE);
+    this.anchor=identity;
+    this.updatePerspective();
+  }
+
+  updatePerspective() {
+    const rect=this.canvas.getBoundingClientRect();
+    const d=Math.min(1.6,window.devicePixelRatio||1), w=Math.max(1,Math.round(rect.width*d)), h=Math.max(1,Math.round(rect.height*d));
+    if (this.canvas.width!==w || this.canvas.height!==h) {
+      this.canvas.width=w;this.canvas.height=h;
+    }
+    this.desktopPV=desktopCamera(w/h);
+  }
+
+  panelTexture(canvas) {
+    const gl=this.gl;
+    gl.bindTexture(gl.TEXTURE_2D,this.panel);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  }
+
+  draw(shape,model,c,light=0,texture=false) {
+    const gl=this.gl,u=this.shader,mesh=this.shapes[shape];
+    if (mesh!==this.bound) {
+      gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);
+      for (const [key,len,off] of [["p",3,0],["n",3,12],["uv",2,24]]) {
+        gl.enableVertexAttribArray(u[key]);gl.vertexAttribPointer(u[key],len,gl.FLOAT,false,32,off);
+      }
+      this.bound=mesh;
+    }
+    gl.uniformMatrix4fv(u.model,false,mul(this.anchor,model));
+    gl.uniform4fv(u.color,c);gl.uniform1f(u.textured,texture?1:0);gl.uniform1f(u.emissive,light);
+    gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+  }
+
+  item(shape,pos,sizes,color,yaw=0,light=0) { this.draw(shape,affine(pos,sizes,yaw),color,light); }
+  box(p,s,c,y=0) { this.item("box",p,s,c,y); }
+
+  beam(a,b,width,c) {
+    const dir=sub(b,a),len=length(dir);
+    if (!len) return;
+    const z=scale(dir,1/len),x=unit(cross(Math.abs(z[1])>.95?[1,0,0]:[0,1,0],z)),y=cross(z,x);
+    this.draw("box",frame(scale(x,width),scale(y,width),scale(z,len),scale(add(a,b),.5)),c,1);
+  }
+
+  preparation(framebuffer, bg) {
+    const gl=this.gl;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);
+    gl.clearColor(...bg);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.CULL_FACE);
+    gl.useProgram(this.program);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.panel);gl.uniform1i(this.shader.image,0);
+    this.bound=null;
+  }
+
+  desktop(drill,t,aim,stream,projectile) {
+    this.updatePerspective();
+    this.anchor=identity;
+    const gl=this.gl;
+    this.preparation(null,[.047,.075,.103,1]);
+    gl.viewport(0,0,this.canvas.width,this.canvas.height);
+    gl.uniformMatrix4fv(this.shader.vp,false,this.desktopPV);
+    this.world(drill,t,{aim,stream,projectile,held:drill.page==="operate"?[1.11,.79,-1.79]:null});
+  }
+
+  immersive(pose,layer,anchor,drill,t,data) {
+    const gl=this.gl;
+    this.anchor=anchor.matrix;
+    this.preparation(layer.framebuffer,[0,0,0,0]);
+    for(const view of pose.views) {
+      const v=layer.getViewport(view);
+      gl.viewport(v.x,v.y,v.width,v.height);
+      gl.uniformMatrix4fv(this.shader.vp,false,mul(view.projectionMatrix,view.transform.inverse.matrix));
+      this.world(drill,t,data);
+      const p=panelBounds;
+      this.draw("quad",affine([p.x,p.y,p.z],[p.w,p.h,1]),colours.light,1,true);
+    }
+  }
+
+  world(drill,t,data) {
+    const scenario=drill.scenario, target=fireCenter(scenario);
+    const x=target[0], z=target[2];
+    this.box([x,.012,z],[1.12,.048,.87],colours.floor);
+    this.box([x,.042,z+.438],[1.12,.009,.012],rgb(scenario.ink));
+    const tableY=scenario.type==="C" ? .77 : .75;
+    this.box([x,tableY,z],[.96,.047,.53],colours.wood);
+    for (const dx of [-.41,.41]) for (const dz of [-.20,.20])
+      this.box([x+dx,tableY*.49,z+dz],[.038,tableY-.025,.041],colours.steel);
+
+    if (scenario.type==="C") {
+      this.box([x,.821,z+.011],[.54,.053,.095],colours.light);
+      for(const dx of [-.20,-.10,0,.10,.20]) this.box([x+dx,.85,z+.016],[.033,.008,.04],colours.onyx);
+      this.item("ball",[x+.215,.853,z+.011],[.034,.021,.027],colours.teal,0,1);
+      this.box([x,1.012,z-.115],[.51,.296,.061],colours.onyx);
+      this.box([x,1.012,z-.079],[.466,.247,.009],colours.blue);
+      this.box([x,.838,z-.115],[.047,.105,.052],colours.steel);
+      this.box([x,.789,z+.092],[.365,.02,.11],colours.onyx);
+      this.beam([x-.15,.824,z+.05],[x-.15,.804,z+.243],.022,colours.onyx);
+    } else if (scenario.type==="K") {
+      this.box([x,.797,z],[.62,.064,.38],colours.onyx);
+      this.item("round",[x,.858,z],[.48,.064,.39],colours.steel);
+      this.item("round",[x,.892,z],[.445,.007,.355],drill.result?.kind==="success"?colours.teal:[.66,.39,.10,1]);
+      this.box([x+.33,.861,z],[.215,.033,.045],colours.onyx);
+    } else {
+      this.item("round",[x,.832,z],[.49,.123,.39],colours.steel);
+      this.item("round",[x,.896,z],[.504,.019,.41],colours.onyx);
+      for(let i=0;i<5;i++) this.box([x-.15+i*.077,.912,z+.03*(i%3)],[.114,.013,.103],colours.paper,i*.34);
+    }
+
+    const alive=drill.result?.kind!=="success";
+    zoneCenters(scenario).forEach((p,i)=>{
+      const covered=drill.zones[i];
+      this.item("round",add(p,[0,.005,.115]),[.065,.007,.038],i===data.aim?colours.teal:covered===1?colours.teal:colours.ring,0,1);
+      if(drill.tool==="wet"&&covered>0) this.item("round",add(p,[0,-.011,0]),
+        [.154*covered,.006,.275*covered],colours.teal,0,1);
+      if (!alive) return;
+      const f=Math.max(.06,1-covered);
+      const bob=.92+.14*Math.sin(t*9+i*1.81);
+      this.item("ball",add(p,[0,.096*f,0]),[.105*f,.25*f*bob,.091*f],colours.ember,0,1);
+      this.item("ball",add(p,[.012*Math.sin(t*5+i),.059*f,.039]),[.073*f,.141*f,.067*f],colours.core,0,1);
+      const spark=(t*.68+i*.29)%1;
+      if(covered<1) this.item("ball",add(p,[.035*Math.sin(t*5+i),.13+spark*.24,-.011]),
+        [.017*(1-spark)+.009,.026*(1-spark)+.009,.012],colours.ring,0,1);
+    });
+
+    if (drill.page==="observe") for (const [i,p] of this.clues(scenario).entries()) {
+      this.item("ball",p,[.076,.076,.076],drill.seen[i]?colours.teal:colours.ring,0,1);
+      this.item("ball",add(p,[0,0,.039]),[.029,.029,.008],colours.onyx);
+    }
+
+    if(data.rack && !data.bottle){
+      this.box(add(data.rack,[0,-.213,0]),[.22,.027,.19],colours.steel);
+      this.box(add(data.rack,[0,-.23,0]),[.18,.013,.15],colours.ring);
+    }
+    if(data.heatSwitch){
+      this.box(add(data.heatSwitch,[0,0,-.026]),[.151,.13,.071],colours.onyx);
+      this.item("ball",data.heatSwitch,[.074,.074,.052],drill.heatOff?colours.teal:colours.ember,0,1);
+    }
+    if(data.bottle && drill.page==="operate"){
+      this.throwCase(data.rack,data.bottle);
+      this.box(add(data.bottle.target,[0,-.011,0]),[.62,.022,.43],colours.steel);
+      this.box(add(data.bottle.target,[0,.001,.197]),[.58,.003,.022],colours.ring);
+      this.box(add(data.bottle.target,[0,.001,-.197]),[.58,.003,.022],colours.ring);
+    }
+    if(data.held && drill.tool && drill.page==="operate" && !data.projectile && (!data.bottle || data.bottle.opened))
+      this.tool(drill.tool,data.held,drill.pinOut,data.grip,data.nozzle,data.pinTravel,data.lever);
+    if (data.projectile) this.tool("bottle",data.projectile,true);
+    if(data.impact) this.splash(data.impact);
+    if (data.left) this.item("ball",data.left,[.049,.049,.049],colours.teal,0,1);
+    if (data.stream) {
+      const [from,to]=data.stream;
+      const wet=drill.tool==="wet", carbon=drill.tool==="co2";
+      const tint=wet?colours.teal:carbon?colours.light:colours.paper;
+      for(let i=0;i<18;i++) {
+        const k=(t*3+i/18)%1, q=add(from,scale(sub(to,from),k));
+        const s=wet?.010+k*.009:carbon?.015+k*.031:.013+k*.017;
+        this.item("ball",add(q,[.045*Math.sin(i*2+t*9)*k,.03*Math.cos(i*3+t*5)*k,0]),
+          [s,s,s],tint,0,1);
+      }
+    }
+    if(data.ray) this.beam(data.ray[0],data.ray[1],.003,colours.teal);
+  }
+
+  clues(level) {
+    const [x,y,z]=fireCenter(level);
+    return [[x-.25,y+.44,z+.07],[x+.25,y+.34,z+.09]];
+  }
+
+  throwCase(p,bottle) {
+    this.box(add(p,[0,-.091,0]),[.258,.035,.216],colours.onyx);
+    for(const x of [-.116,.116]) this.box(add(p,[x,-.029,0]),[.022,.109,.215],colours.steel);
+    this.box(add(p,[0,-.039,-.1]),[.217,.089,.02],colours.steel);
+    const lid=bottle.lid??add(p,bottle.opened?[0,.028,-.139]:[0,.086,0]);
+    this.box(lid,bottle.opened?[.259,.035,.14]:[.259,.031,.218],colours.steel);
+    this.box(add(lid,[0,.024,0]),[.09,.034,.039],colours.ring);
+  }
+
+  splash({point,age}) {
+    for(let i=0;i<16;i++){
+      const angle=i*Math.PI/8, radius=age*(.16+i%3*.13);
+      const y=Math.max(.008,age*(.8+i%4*.22)-1.7*age*age);
+      const position=add(point,[Math.cos(angle)*radius,y,Math.sin(angle)*radius]);
+      const size=.021*(1-age)+.005;
+      this.item("ball",position,[size,size,size],colours.teal,0,1);
+    }
+  }
+
+  tool(key,p,pinOut,basis=identity,nozzle=null,pinTravel=0,lever=false) {
+    const attach=(local,sizes,color,shape="box",yaw=0)=>{
+      const body=frame([basis[0],basis[1],basis[2]],[basis[4],basis[5],basis[6]],[basis[8],basis[9],basis[10]],p);
+      this.draw(shape,mul(body,affine(local,sizes,yaw)),color);
+    };
+    if(key==="bottle"){
+      attach([0,0,0],[.089,.14,.087],colours.red,"ball");
+      attach([0,.073,0],[.058,.031,.056],colours.steel,"round");
+      attach([0,.002,.045],[.059,.041,.008],colours.light);
+      return;
+    }
+    const bodyColour=key==="wet"?colours.light:colours.red;
+    attach([0,-.083,0],[.122,.205,.122],bodyColour,"round");
+    attach([0,.021,0],[.116,.059,.116],bodyColour,"ball");
+    attach([0,-.183,0],[.127,.021,.127],colours.onyx,"round");
+    attach([0,-.087,.064],[.088,.083,.008],key==="wet"?colours.teal:colours.light);
+    attach([0,.056,0],[.063,.033,.11],colours.steel);
+    attach([0,lever?.065:.081,.040],[.045,.018,.12],colours.onyx);
+    if(!pinOut){
+      attach([-.048-pinTravel,.05,-.038],[.055,.011,.011],colours.ring);
+      for(let i=0;i<12;i++){
+        const angle=i*Math.PI/6;
+        attach([-.075-pinTravel,.05+.021*Math.cos(angle),-.038+.021*Math.sin(angle)],
+          [.010,.013,.013],colours.ring,"ball");
+      }
+    }
+    if(!nozzle){
+      attach([0,.038,-.082],[key==="co2"?.075:.033,.04,.12],colours.onyx);
+      return;
+    }
+    const tipOffset=sub(nozzle.tip,nozzle.point);
+    const hoseTail=sub(nozzle.point,scale(tipOffset,.25));
+    const bend=add(scale(add(nozzle.connection,hoseTail),.5),[0,-.044,0]);
+    this.beam(nozzle.connection,bend,.013,colours.onyx);
+    this.beam(bend,hoseTail,.013,colours.onyx);
+    this.beam(hoseTail,add(nozzle.point,scale(tipOffset,.30)),.039,colours.teal);
+    const headStart=add(nozzle.point,scale(tipOffset,.30));
+    const headMiddle=add(nozzle.point,scale(tipOffset,.70));
+    this.beam(headStart,headMiddle,key==="co2"?.042:.018,colours.onyx);
+    this.beam(headMiddle,nozzle.tip,key==="co2"?.073:.018,colours.onyx);
+  }
+
+  pick(clientX,clientY,points,radius=32) {
+    const rect=this.canvas.getBoundingClientRect();
+    const m=this.desktopPV;
+    if (!m) return -1;
+    let best=-1,win=radius;
+    for (const [i,[x,y,z]] of points.entries()) {
+      const w=m[3]*x+m[7]*y+m[11]*z+m[15];
+      const px=(m[0]*x+m[4]*y+m[8]*z+m[12])/w;
+      const py=(m[1]*x+m[5]*y+m[9]*z+m[13])/w;
+      const d=Math.hypot(clientX-(rect.left+(px+1)*rect.width/2),clientY-(rect.top+(1-py)*rect.height/2));
+      if(d<win){best=i;win=d;}
+    }
+    return best;
+  }
+}
+
+
+const $ = id => document.getElementById(id);
+const viewport = $("viewport");
+const canvas = $("view");
+const controls = $("controls");
+const enter = $("xr-enter");
+const xrStatus = $("xr-status");
+const areaNames = ["왼쪽", "가운데", "오른쪽"];
+const state = {
+  scene:null, session:null, layer:null, space:null, floor:false, anchor:null, xrMenu:false,
+  panelDirty:true, hover:null, time:0, timerStarted:false,
+  heldPointer:null, aim:-1, firing:false, projectile:null, raf:null, lastClock:null,
+  gripArmed:false, pinStart:null, lastRight:null, velocity:[0,0,0], trigger:false,
+  leftGrip:false, triggerCaptured:false, sources:new Map(), xrAvailable:false, xrStarting:false,
+  rack:null, carrying:false, nozzleHeld:false, pinTravel:0, coverOpen:false, coverStart:null, impact:null, meterMark:"",
+};
+const panel=document.createElement("canvas");
+panel.width=980;panel.height=850;
+const ctx=panel.getContext("2d");
+let panels=[];
+let drill=new Drill();
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const clockText = () => {
+  const sec=drill.seconds;
+  return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+};
+const actButton=(label,action,cls="secondary",more="")=>
+  '<button class="button '+cls+'" type="button" data-action="'+action+'" '+more+'>'+esc(label)+'</button>';
+const card=(label,sub,action,style="",cls="")=>
+  '<button class="card '+cls+'" type="button" data-action="'+action+'" style="'+style+'"><strong>'+esc(label)+
+  '</strong><small>'+esc(sub)+'</small></button>';
+
+function useHint(inXR=false) {
+  if(drill.needsHeatOff) return inXR ?
+    "안전하게 닿는 왼쪽 열원 스위치에 오른손을 가져가 트리거를 누르세요." :
+    "이 훈련에서는 먼저 안전하게 닿는 스위치로 열원을 끕니다.";
+  if(drill.tool==="bottle") return inXR ? (state.gripArmed
+    ?"불 아래의 표시된 받침을 향해 손목을 짧게 움직이며 오른손 그립을 놓으세요."
+    :state.coverOpen
+      ?"그립을 놓은 뒤 보관함 속 용기 가까이에서 다시 눌러 꺼내세요."
+      :"오른손을 보관함 뚜껑에 대고 그립을 누른 채 위로 들어 올리세요.")
+    : "아래 목표 버튼을 누르고 있다가 놓아 투척하세요.";
+  if(inXR && !state.carrying) return "오른손을 소화기 손잡이에 대고 그립을 잡으세요.";
+  if(!drill.pinOut) return inXR ? (state.pinStart
+    ?"오른손은 고정하고, 왼손 그립으로 잡은 노란 핀을 옆으로 당기세요."
+    :"왼손을 노란 핀 가까이에 대고 그립을 누르세요.")
+    : "소화기를 작동하려면 먼저 안전핀을 뽑으세요.";
+  if(inXR && !state.nozzleHeld) return drill.tool==="co2" ?
+    "혼 앞부분은 차가워져요. 왼손으로 청록색 지정 손잡이를 잡으세요." :
+    "왼손을 청록색 노즐 손잡이에 대고 그립을 잡으세요.";
+  const target=drill.tool==="wet" ? "기름 표면" : "불꽃 아래";
+  return inXR ? "왼손 노즐을 "+target+"에 향하고 오른손 트리거로 레버를 눌러 고르게 분사하세요." :
+    target+" 또는 목표 버튼을 길게 눌러 세 구역에 고르게 분사하세요.";
+}
+
+function mount() {
+  try { state.scene=new Scene(canvas); }
+  catch(e) {
+    $("world-fallback").hidden=false;
+    console.info("Firefighter 데스크톱 간편 보기",e.message);
+  }
+  drill.onChange=render;
+  render();
+  state.raf=requestAnimationFrame(desktopFrame);
+  detect();
+  navigator.xr?.addEventListener?.("devicechange",detect);
+}
+
+function render() {
+  const s=drill.scenario;
+  state.panelDirty=true;
+  viewport.style.setProperty("--scenario-ink",s.ink);
+  $("stage-id").textContent=s.title;
+  $("stage-title").textContent=s.incident;
+  $("lessons").innerHTML=scenarios.map((place,i)=>
+    '<button class="lesson'+(i===drill.id&&drill.page!=="records"?" active":"")+'" data-action="stage-'+i+
+    '" type="button" style="--lesson-ink:'+place.ink+'" '+(i===drill.id?'aria-current="true"':'')+
+    '><span class="lesson-icon" aria-hidden="true">'+(place.throwOnly?"↗":place.type)+'</span><span><span class="lesson-name">'+
+    esc(place.title)+'</span><span class="lesson-desc">'+esc(place.incident)+'</span></span>'+
+    (drill.records[i]?.kind==="success"?'<span class="completed" aria-label="완료">✓</span>':"")+'</button>').join("");
+
+  const stages=["observe","tools","operate","result"], step=stages.indexOf(drill.page);
+  document.querySelectorAll(".step-track span").forEach((e,i)=>{
+    e.className=i===step?"current":i<step?"done":"";
+  });
+
+  let content,tip;
+  if(drill.page==="observe"){
+    tip="불 주변 단서를 살펴보세요.";
+    content='<div class="control-heading"><h2>현장 단서 찾기</h2>'+actButton("대피하기","exit","quiet danger")+'</div>'+
+      '<div class="grid">'+s.facts.map((fact,i)=>card(drill.seen[i]?"확인한 단서 "+(i+1):"단서 "+(i+1),
+        drill.seen[i]?fact:"눌러서 현장 정보를 확인하세요.","clue-"+i,"",drill.seen[i]?"revealed":"")).join("")+'</div>'+
+      '<div class="actions">'+actButton("소화용구 고르기","tools","primary",drill.seen.includes(false)?"disabled":"")+'</div>';
+  } else if(drill.page==="tools"){
+    tip="소화용구 라벨의 적응 화재를 살펴보세요.";
+    content='<div class="control-heading"><h2>소화용구 선택</h2>'+actButton("대피하기","exit","quiet danger")+'</div>'+
+      '<div class="grid">'+drill.visibleTools.map(key=>card(equipment[key].name,equipment[key].label,"tool-"+key,
+        "--card-ink:"+equipment[key].ink)).join("")+'</div>';
+  } else if(drill.page==="operate"){
+    const e=equipment[drill.tool];
+    tip=useHint();
+    const use=drill.tool==="bottle" || drill.pinOut;
+    content='<div class="control-heading"><h2>'+esc(e.name)+'</h2>'+actButton("대피하기","exit","quiet danger")+'</div>'+
+      '<p>'+esc(tip)+'</p>'+
+      (use?'<div class="spray-areas" aria-label="조준 구역">'+areaNames.map((area,i)=>
+        '<button type="button" class="button secondary spray" data-zone="'+i+'"><i></i><span>'+area+'</span></button>').join("")+'</div>'
+        :'<div class="actions">'+(drill.needsHeatOff ? actButton("열원 차단","heat-off","primary") :
+          actButton("안전핀 뽑기","pin","primary"))+'</div>')+
+      (drill.tool==="bottle"?"":'<div class="supply" aria-label="남은 약제"><span></span></div>')+
+      '<div class="equipment-help"><strong>사용법</strong> · '+esc(e.procedure)+'</div>'+
+      '<div class="equipment-help"><strong>소화 원리</strong> · '+esc(e.principle)+'</div>'+
+      '<div class="actions">'+actButton("다른 용구 고르기","change","quiet")+'</div>';
+  } else if(drill.page==="result"){
+    const r=drill.result;
+    tip=r.kind==="success"?"진화 완료":"다시 연습하거나 다른 훈련을 선택하세요.";
+    content='<h2 class="status-title" style="--result-ink:'+r.ink+'">'+esc(r.title)+'</h2><p>'+esc(r.detail)+'</p>'+
+      '<div class="equipment-help"><strong>소화 원리</strong> · '+esc(equipment[r.key].principle)+'</div>'+
+      '<div class="actions">'+actButton("다시 연습","retry","primary")+actButton("다음 훈련","next")+
+      actButton("훈련 기록","records","quiet")+'</div>';
+  }else{
+    tip="각 현장의 진화 여부를 확인하세요.";
+    content='<h2>훈련 기록</h2><ul class="result-list">'+scenarios.map((s,i)=>
+      '<li><strong>'+esc(s.title)+'</strong><span>'+esc(drill.records[i]?.title??"아직 연습 전")+'</span></li>').join("")+
+      '</ul><div class="actions">'+actButton("훈련으로 돌아가기","retry","primary")+'</div>';
+  }
+  $("view-tip").textContent=tip;
+  controls.innerHTML=content;
+  if(state.xrMenu) $("announcer").textContent="훈련 장소 선택";
+  else $("announcer").textContent=controls.querySelector("h2")?.textContent??"";
+  updateMeters();
+}
+
+function updateMeters() {
+  const time=clockText();
+  if(time!==state.lastClock){
+    $("timer").textContent=time;
+    $("timer").parentNode.classList.toggle("urgent",drill.remaining<16);
+    state.lastClock=time;
+    state.panelDirty=true;
+  }
+  const bar=controls.querySelector(".supply span");
+  if (bar) bar.style.width=100*drill.agent/16+"%";
+  controls.querySelectorAll(".spray i").forEach((fill,i)=>fill.style.width=drill.zones[i]*100+"%");
+}
+
+function resetAction() {
+  state.firing=false;
+  state.heldPointer=null;
+  state.aim=-1;
+  state.projectile=null;
+  state.gripArmed=false;
+  state.pinStart=null;
+  state.pinTravel=0;
+  state.carrying=false;
+  state.nozzleHeld=false;
+  state.coverOpen=false;
+  state.coverStart=null;
+  state.impact=null;
+  state.meterMark="";
+}
+
+function action(id){
+  if(!id) return;
+  if (/^stage-[0-3]$/.test(id)){
+    resetAction();state.timerStarted=false;state.xrMenu=false;drill.begin(Number(id.at(-1)));
+  }else if(id.startsWith("clue-")){
+    if(!state.session) state.timerStarted=true;
+    drill.reveal(Number(id.at(-1)));
+  }else if(id==="tools") drill.openTools();
+  else if(id.startsWith("tool-")) {resetAction();drill.collect(id.slice(5));}
+  else if(id==="exit") {resetAction();drill.evacuate();}
+  else if(id==="change") {resetAction();drill.changeTool();}
+  else if(id==="heat-off" && !state.session) drill.cutHeat();
+  else if(id==="pin" && !state.session) drill.pullPin();
+  else if(id==="retry") action("stage-"+drill.id);
+  else if(id==="next") action("stage-"+((drill.id+1)%scenarios.length));
+  else if(id==="records") {resetAction();state.xrMenu=false;drill.showRecords();}
+  else if(id==="menu") {resetAction();state.xrMenu=true;state.panelDirty=true;}
+  else if(id==="recenter") {state.anchor=null;state.panelDirty=true;}
+  else if(id==="close-xr") state.session?.end().catch(()=>{});
+}
+
+document.querySelector("main").addEventListener("click",e=>{
+  const button=e.target.closest("[data-action]");
+  if(!button) return;
+  const wasControl=controls.contains(button);
+  action(button.dataset.action);
+  const next=controls.querySelector("h2");
+  if(wasControl && next){next.tabIndex=-1;next.focus({preventScroll:true});}
+});
+$("records").addEventListener("click",()=>action("records"));
+
+function canUse() { return drill.page==="operate" && (drill.pinOut || drill.tool==="bottle"); }
+function setPointer(e,zone){
+  if(!canUse() || state.projectile) return;
+  state.heldPointer=e.pointerId;
+  state.firing=drill.tool!=="bottle";
+  state.aim=zone;
+  e.currentTarget.setPointerCapture?.(e.pointerId);
+}
+controls.addEventListener("pointerdown",e=>{
+  const b=e.target.closest("[data-zone]");
+  if (!b || e.button!==0) return;
+  setPointer(e,Number(b.dataset.zone));
+});
+canvas.addEventListener("pointerdown",e=>{
+  if(e.button!==0 || !state.scene) return;
+  if(drill.page==="observe"){
+    const hint=state.scene.pick(e.clientX,e.clientY,state.scene.clues(drill.scenario),44);
+    if(hint>=0) action("clue-"+hint);
+    return;
+  }
+  setPointer(e,state.scene.pick(e.clientX,e.clientY,zoneCenters(drill.scenario),33));
+});
+canvas.addEventListener("pointermove",e=>{
+  if(!state.scene || !canUse()) return;
+  state.aim=state.scene.pick(e.clientX,e.clientY,zoneCenters(drill.scenario),33);
+});
+
+function releasePointer(e){
+  if(e.pointerId!==state.heldPointer) return;
+  const target=e.target.closest?.("[data-zone]");
+  if(!target && e.target===canvas && state.scene) state.aim=state.scene.pick(e.clientX,e.clientY,zoneCenters(drill.scenario),33);
+  if(e.type==="pointerup" && drill.tool==="bottle" && canUse()){
+    const hitZone=state.aim;
+    const start=[.39,1.21,-1.0];
+    const end=hitZone>=0?zoneCenters(drill.scenario)[hitZone]:[1.55,.92,-2.43];
+    prepareThrow(start,end,.48,hitZone>=0);
+  }
+  state.heldPointer=null;
+  state.firing=false;
+}
+window.addEventListener("pointerup",releasePointer);
+window.addEventListener("pointercancel",releasePointer);
+window.addEventListener("blur",()=>{state.firing=false;state.heldPointer=null;});
+window.addEventListener("keydown",e=>{
+  if(state.session) return;
+  if(e.code==="KeyP" && drill.page==="operate") action("pin");
+  if(e.code==="Escape" && drill.page!=="result") action("exit");
+  if(!/^Digit[123]$/.test(e.code) || e.repeat || !canUse()) return;
+  state.aim=Number(e.code.slice(-1))-1;
+  state.firing=drill.tool!=="bottle";
+  state.keyHeld=e.code;
+});
+window.addEventListener("keyup",e=>{
+  if(state.session || state.keyHeld!==e.code) return;
+  if(drill.tool==="bottle" && canUse()){
+    const start=[.39,1.21,-1.0],end=zoneCenters(drill.scenario)[state.aim];
+    if(end) prepareThrow(start,end,.48,true);
+  }
+  state.firing=false;
+  state.keyHeld=null;
+});
+controls.addEventListener("click",e=>{
+  const b=e.target.closest("[data-zone]");
+  if(!b || e.detail!==0 || !canUse()) return;
+  const zone=Number(b.dataset.zone);
+  if(drill.tool==="bottle") prepareThrow([.39,1.21,-1.0],zoneCenters(drill.scenario)[zone],.48,true);
+  else drill.tick(drill.tool==="wet"?1.34:1.12,zone,true);
+});
+
+function prepareThrow(start,end,flight,forced) {
+  if(state.projectile) return;
+  state.projectile={p:start,v:add(scale(sub(end,start),1/flight),[0,9.81*flight*.5,0]),life:0,forced,flight};
+}
+function stepThrow(dt){
+  if(state.impact){
+    state.impact.age+=dt;
+    if(state.impact.age>.9) state.impact=null;
+  }
+  const shot=state.projectile;
+  if(!shot) return;
+  const prev=shot.p;
+  shot.life+=dt;
+  shot.p=add(add(shot.p,scale(shot.v,dt)),[0,-4.905*dt*dt,0]);
+  shot.v=add(shot.v,[0,-9.81*dt,0]);
+  if(shot.forced!==undefined){
+    if(shot.life>=shot.flight){state.projectile=null;drill.bottleHit(shot.forced);}
+    return;
+  }
+  const target=throwTarget();
+  const fall=prev[1]-shot.p[1];
+  const landing=fall>0 && prev[1]>=target[1] && shot.p[1]<=target[1] ?
+    add(prev,scale(sub(shot.p,prev),(prev[1]-target[1])/fall)) : null;
+  const hit=landing && Math.abs(landing[0]-target[0])<=.31 && Math.abs(landing[2]-target[2])<=.215;
+  if(hit || shot.p[1]<.05 || shot.life>1.8){
+    if(hit) state.impact={point:landing,age:0};
+    state.projectile=null;
+    drill.bottleHit(!!hit);
+  }
+}
+
+function throwTarget() { return add(fireCenter(drill.scenario),[0,-.083,.14]); }
+
+function delta(t){
+  const dt=state.time?Math.min(.075,Math.max(0,(t-state.time)/1000)):0;
+  state.time=t;
+  return dt;
+}
+function desktopFrame(t){
+  if(state.session)return;
+  const dt=delta(t);
+  if(!document.hidden && state.timerStarted){
+    drill.tick(dt,state.aim,state.firing);
+    stepThrow(dt);
+    updateMeters();
+  }
+  const aiming=state.firing&&drill.page==="operate"&&state.aim>=0;
+  const end=zoneCenters(drill.scenario)[state.aim];
+  const stream=aiming?[[1.11,.79,-1.89],end]:null;
+  state.scene?.desktop(drill,t/1000,state.aim,stream,state.projectile?.p);
+  state.raf=requestAnimationFrame(desktopFrame);
+}
+
+function status(text,ready=false){
+  xrStatus.textContent=text;
+  enter.title=text;
+  xrStatus.parentNode.classList.toggle("ready",ready);
+}
+async function detect(){
+  if(state.session || state.xrStarting) return;
+  if(!state.scene){status("WebGL을 사용할 수 없어 화면 연습만 가능해요"); return;}
+  if(!window.isSecureContext){status("Quest AR에는 HTTPS가 필요해요"); return;}
+  if(!navigator.xr){status("Quest의 기본 브라우저에서 이 주소를 열면 AR을 확인할 수 있어요"); return;}
+  try{
+    const available=await navigator.xr.isSessionSupported("immersive-ar");
+    if(state.session || state.xrStarting) return;
+    state.xrAvailable=available;
+    status(available?"Quest AR 사용 가능":"이 브라우저에서 AR이 감지되지 않았어요",available);
+    enter.disabled=!available;
+  }catch{status("브라우저의 AR 지원 여부를 확인하지 못했어요");}
+}
+
+enter.addEventListener("click",async()=>{
+  if(!state.scene || state.session || !state.xrAvailable)return;
+  state.xrStarting=true;
+  enter.disabled=true;
+  let session;
+  try{
+    session=await navigator.xr.requestSession("immersive-ar",{optionalFeatures:["local-floor"]});
+    const gl=state.scene.gl;
+    await gl.makeXRCompatible();
+    const layer=new XRWebGLLayer(session,gl,{alpha:true,antialias:true,framebufferScaleFactor:1});
+    session.updateRenderState({baseLayer:layer,depthNear:.04,depthFar:20});
+    let floor=true,space;
+    try{space=await session.requestReferenceSpace("local-floor");}
+    catch{floor=false;space=await session.requestReferenceSpace("local");}
+    if(state.raf!==null)cancelAnimationFrame(state.raf);
+    Object.assign(state,{session,layer,space,floor,anchor:null,time:0,xrMenu:true,panelDirty:true,
+      trigger:false,leftGrip:false,triggerCaptured:false,lastRight:null,velocity:[0,0,0]});
+    state.sources.clear();
+    resetAction();
+    for(const event of ["selectstart","selectend","squeezestart","squeezeend"]){
+      session.addEventListener(event,e=>{
+        const flags=state.sources.get(e.inputSource)??{trigger:false,grip:false};
+        flags[event.startsWith("select")?"trigger":"grip"]=event.endsWith("start");
+        state.sources.set(e.inputSource,flags);
+      });
+    }
+    session.addEventListener("end",()=>{
+      Object.assign(state,{session:null,layer:null,anchor:null,time:0,xrMenu:false,panelDirty:true});
+      resetAction();
+      enter.disabled=!state.xrAvailable;
+      status("Quest AR 사용 가능",true);
+      state.raf=requestAnimationFrame(desktopFrame);
+    },{once:true});
+    session.requestAnimationFrame(xrFrame);
+  } catch(e){
+    if(session) await session.end().catch(()=>{});
+    status("Quest AR을 시작하지 못했어요");
+    enter.disabled=!state.xrAvailable;
+    console.warn("Firefighter WebXR 시작 실패",e);
+  }finally{state.xrStarting=false;}
+});
+
+function tracked(frame,side){
+  const source=[...state.session.inputSources].find(s=>s.handedness===side);
+  if(!source) return null;
+  const tip=frame.getPose(source.targetRaySpace,state.space);
+  const grip=frame.getPose(source.gripSpace??source.targetRaySpace,state.space);
+  if(!tip || !grip)return null;
+  const m=tip.transform.matrix, hand=grip.transform.matrix;
+  const point=localPoint([hand[12],hand[13],hand[14]],state.anchor);
+  const origin=localPoint([m[12],m[13],m[14]],state.anchor);
+  const ray=localDirection([-m[8],-m[9],-m[10]],state.anchor);
+  const basis=[...localDirection([hand[0],hand[1],hand[2]],state.anchor),0,
+    ...localDirection([hand[4],hand[5],hand[6]],state.anchor),0,
+    ...localDirection([hand[8],hand[9],hand[10]],state.anchor),0,
+    0,0,0,1];
+  const flags=state.sources.get(source);
+  const b=source.gamepad?.buttons;
+  return {point,origin,ray,basis,trigger:!!(flags?.trigger||b?.[0]?.value>.72),
+    grip:!!(flags?.grip||b?.[1]?.value>.70)};
+}
+
+function panelHit(ray){
+  const q=intersect(ray.origin,ray.ray,panelBounds.z);
+  if(!q)return null;
+  const b=panelBounds,x=(q[0]-b.x)/b.w+.5,y=.5-(q[1]-b.y)/b.h;
+  if(x<0||x>1||y<0||y>1)return null;
+  const a=panels.find(r=>x*panel.width>=r.x&&x*panel.width<=r.x+r.w&&y*panel.height>=r.y&&y*panel.height<=r.y+r.h);
+  return {q,id:a?.id??null};
+}
+
+function toolPart(point,basis,[x,y,z]){
+  if(!basis) return add(point,[x,y,z]);
+  return add(point,add(add(scale(basis.slice(0,3),x),scale(basis.slice(4,7),y)),scale(basis.slice(8,11),z)));
+}
+
+function nearHand(hand,point){
+  return !!hand && length(sub(hand.point,point))<.144;
+}
+
+function grabState(key,next){
+  if(state[key]!==next){state[key]=next;state.panelDirty=true;}
+}
+
+function handleBottle(right,previousGrip){
+  if(state.projectile) return;
+  if(!state.coverOpen){
+    const lid=add(state.rack,[0,.108,0]);
+    if(right.grip&&!previousGrip&&nearHand(right,lid)) state.coverStart=right.point;
+    if(!right.grip) state.coverStart=null;
+    if(state.coverStart&&right.point[1]-state.coverStart[1]>.072){
+      grabState("coverOpen",true);
+      state.coverStart=null;
+    }
+    return;
+  }
+  if(right.grip&&!previousGrip&&nearHand(right,state.rack)) grabState("gripArmed",true);
+  if(!state.gripArmed||right.grip||!previousGrip) return;
+  const speed=length(state.velocity);
+  if(speed>=.55){
+    state.projectile={p:right.point,life:0,v:scale(state.velocity,1.4*Math.min(1,5.12/speed))};
+    state.timerStarted=true;
+  }
+  grabState("gripArmed",false);
+}
+
+function nozzleDock(point,basis){return toolPart(point,basis,[-.126,-.045,-.073]);}
+
+function handleExtinguisher(right,left,previousGrip){
+  grabState("carrying",right.grip&&(state.carrying||(!previousGrip&&nearHand(right,state.rack))));
+  if(!state.carrying||!left?.grip){
+    grabState("pinStart",null);
+    grabState("nozzleHeld",false);
+    state.pinTravel=0;
+    return;
+  }
+  if(drill.pinOut){
+    if(!state.leftGrip&&nearHand(left,nozzleDock(right.point,right.basis))) grabState("nozzleHeld",true);
+    return;
+  }
+  const pin=pinCenter(right.point,right.basis);
+  const axis=right.basis.slice(0,3);
+  const offset=sub(left.point,pin).reduce((sum,v,i)=>sum-v*axis[i],0);
+  if(!state.leftGrip&&nearHand(left,pin)) grabState("pinStart",{offset});
+  if(!state.pinStart) return;
+  state.pinTravel=Math.max(0,offset-state.pinStart.offset);
+  if(state.pinTravel>=.067){
+    drill.pullPin();
+    grabState("pinStart",null);
+    state.pinTravel=0;
+  }
+}
+
+function xrFrame(t,frame){
+  const session=frame.session;
+  if(session!==state.session)return;
+  session.requestAnimationFrame(xrFrame);
+  const pose=frame.getViewerPose(state.space);
+  if(!pose)return;
+  const dt=delta(t);
+  if(!state.anchor){
+    state.anchor=makeAnchor(pose.transform.matrix,state.floor);
+    const head=localPoint([pose.transform.matrix[12],pose.transform.matrix[13],pose.transform.matrix[14]],state.anchor);
+    state.rack=[.245,Math.min(1.20,Math.max(.55,head[1]-.46)),-.50];
+  }
+  const right=tracked(frame,"right"),left=tracked(frame,"left");
+  if(right&&state.lastRight&&dt>0){
+    const speed=scale(sub(right.point,state.lastRight.point),1/dt);
+    state.velocity=add(scale(state.velocity,.56),scale(speed,.44));
+  }else state.velocity=[0,0,0];
+
+  const hit=right&&panelHit(right);
+  if(state.hover!==(hit?.id??null)){state.hover=hit?.id??null;state.panelDirty=true;}
+  const trigger=right?.trigger??false;
+  if(!trigger)state.triggerCaptured=false;
+  const heatSwitch=add(state.rack,[-.49,.015,.01]);
+  if(trigger&&!state.trigger){
+    if(!state.xrMenu && drill.page==="operate" && drill.needsHeatOff && nearHand(right,heatSwitch)){
+      state.triggerCaptured=true;
+      drill.cutHeat();
+    }else if(hit && hit.id && !(state.carrying&&state.nozzleHeld)){
+      state.triggerCaptured=true;
+      action(hit.id);
+    }else if(right && !state.xrMenu && drill.page==="observe"){
+      const items=state.scene.clues(drill.scenario);
+      const clue=items.findIndex(p=>{
+        const q=intersect(right.origin,right.ray,p[2]);
+        return q&&length(sub(q,p))<.092;
+      });
+      if(clue>=0)action("clue-"+clue);
+    }
+  }
+  state.trigger=trigger;
+  if(!state.anchor)return;
+
+  let aim=-1,stream=null,nozzle=null;
+  let ray=right?[right.origin,hit?.q??add(right.origin,scale(right.ray,2.5))]:null;
+  const operating=!state.xrMenu&&drill.page==="operate";
+  const previousGrip=state.lastRight?.grip??false;
+  if(operating&&right){
+    if(drill.tool==="bottle") handleBottle(right,previousGrip);
+    else if(!drill.needsHeatOff) handleExtinguisher(right,left,previousGrip);
+  }else if(!right){
+    grabState("carrying",false);
+    grabState("nozzleHeld",false);
+    grabState("pinStart",null);
+    grabState("gripArmed",false);
+    state.pinTravel=0;
+    state.coverStart=null;
+  }
+
+  const held=operating&&right&&(state.carrying||state.gripArmed)?right.point:state.rack;
+  const grip=operating&&right&&(state.carrying||state.gripArmed)?right.basis:null;
+  if(operating&&drill.tool!=="bottle"){
+    const using=state.carrying&&state.nozzleHeld&&drill.pinOut&&left;
+    const direction=using?left.ray:[0,0,-1];
+    const point=using?left.point:nozzleDock(held,grip);
+    const nozzleLength=drill.tool==="wet"?.183:drill.tool==="co2"?.151:.115;
+    const tip=add(point,scale(direction,nozzleLength));
+    nozzle={point,tip,connection:toolPart(held,grip,[0,.038,-.073])};
+    if(using){
+      aim=xrTarget(tip,direction,drill.scenario);
+      const end=intersect(tip,direction,fireCenter(drill.scenario)[2])??add(tip,scale(direction,2));
+      const firing=trigger&&!state.triggerCaptured;
+      ray=firing?null:[tip,end];
+      if(firing){stream=[tip,end];state.timerStarted=true;}
+    }
+  }
+  state.leftGrip=left?.grip??false;
+  state.lastRight=right;
+  if(!state.xrMenu&&state.timerStarted){
+    drill.tick(dt,aim,!!stream);
+    stepThrow(dt);
+    const meterMark=Math.floor(drill.agent*4)+":"+drill.zones.map(v=>Math.floor(v*4)).join("");
+    if(state.meterMark!==meterMark){state.meterMark=meterMark;state.panelDirty=true;}
+    updateMeters();
+  }
+  if(state.panelDirty) drawPanel();
+  state.scene.immersive(pose,state.layer,state.anchor,drill,t/1000,{
+    aim,ray,stream,left:operating?left?.point:null,held:operating?held:null,
+    grip:grip??undefined,projectile:state.projectile?.p, nozzle, pinTravel:state.pinTravel,
+    lever:!!stream,impact:state.impact,
+    rack:operating?state.rack:null, heatSwitch:operating&&drill.tool==="wet"?heatSwitch:null,
+    bottle:operating&&drill.tool==="bottle"?{
+      opened:state.coverOpen,held:state.gripArmed,lid:state.coverStart?right?.point:null,target:throwTarget()
+    }:null
+  });
+}
+
+function paragraph(text,x,y,width,lineHeight,max=6){
+  let line="",lines=[];
+  for(const c of text){
+    if(c==="\n"||ctx.measureText(line+c).width>width){
+      lines.push(line.trim());line=c==="\n"?"":c;
+    }else line+=c;
+  }
+  if(line)lines.push(line.trim());
+  lines.slice(0,max).forEach((l,i)=>ctx.fillText(l,x,y+i*lineHeight));
+}
+
+function drawPanel(){
+  state.panelDirty=false;
+  panels=[];
+  const x=56,w=868,s=drill.scenario;
+  ctx.fillStyle="#101e2b";ctx.fillRect(0,0,panel.width,panel.height);
+  ctx.fillStyle=s.ink;ctx.fillRect(0,0,9,panel.height);
+  ctx.strokeStyle="#405464";ctx.lineWidth=4;ctx.strokeRect(2,2,panel.width-4,panel.height-4);
+  ctx.textBaseline="top";
+  const line=(text,y,size=31,ink="#d3e3ec",max=4)=>{
+    ctx.fillStyle=ink;ctx.font="600 "+size+"px system-ui";paragraph(text,x,y,w,size*1.39,max);
+  };
+  const button=(label,id,y,kind="default",left=x,width=w,height=75)=>{
+    ctx.fillStyle=state.hover===id?"#40596a":kind==="primary"?"#9f572c":kind==="danger"?"#582f35":"#22384b";
+    ctx.fillRect(left,y,width,height);
+    ctx.strokeStyle=state.hover===id?"#9de0c9":"#3a556b";ctx.lineWidth=2;ctx.strokeRect(left,y,width,height);
+    ctx.fillStyle="#f2f6f8";ctx.font="740 31px system-ui";paragraph(label,left+17,y+17,width-32,36,2);
+    panels.push({id,x:left,y,w:width,h:height});
+  };
+  line("FIREFIGHTER   ·   "+(state.xrMenu?"학교 화재 대응":s.title+"    "+clockText()),45,31,s.ink,1);
+  ctx.fillStyle="#354959";ctx.fillRect(x,151,w,2);
+
+  if(state.xrMenu){
+    line("훈련 장소 선택",94,45,"#f0f6fa",1);
+    line("트리거로 선택하세요. 손목 스트랩을 차고 제자리에서 연습합니다.",177,32);
+    scenarios.forEach((level,i)=>button(level.title+"  ·  "+level.incident,"stage-"+i,270+i*85,i===3?"primary":"default"));
+    button("훈련 기록","records",645,"default",x,413);
+    button("시야 앞에 배치","recenter",645,"default",x+455,413);
+    button("AR 나가기","close-xr",738,"danger",x,413);
+  }else if(drill.page==="observe"){
+    line("단서 살펴보기",94,45,"#f0f6fa",1);
+    line(s.incident+"에 불이 났어요. 현장 단서를 확인하세요.",174,32);
+    drill.seen.forEach((found,i)=>{
+      const y=267+i*146;
+      button(found?"✓ 확인한 단서 "+(i+1):"단서 "+(i+1)+" 확인","clue-"+i,y);
+      if(found)line(s.facts[i],y+83,26,"#8de3c4",2);
+    });
+    if(drill.seen.every(Boolean))button("소화용구 고르기","tools",614,"primary");
+    button("대피하기","exit",738,"danger",x,413);
+    button("훈련 선택","menu",738,"default",x+455,413);
+  }else if(drill.page==="tools"){
+    line("용구와 적응 화재 표시",94,45,"#f0f6fa",1);
+    line("조사한 단서와 라벨을 맞춰 보세요.",178);
+    drill.visibleTools.forEach((id,i)=>button(equipment[id].name+"   "+equipment[id].label,"tool-"+id,258+i*98));
+    button("대피하기","exit",738,"danger",x,413);
+    button("훈련 선택","menu",738,"default",x+455,413);
+  }else if(drill.page==="operate"){
+    const tool=equipment[drill.tool];
+    line(tool.name,94,45,"#f0f6fa",1);
+    line(useHint(true),183,38);
+    if(drill.tool!=="bottle"){
+      ctx.fillStyle="#2d4657";ctx.fillRect(x,360,w,12);
+      ctx.fillStyle=tool.ink;ctx.fillRect(x,360,w*drill.agent/16,12);
+      drill.zones.forEach((covered,i)=>{
+        ctx.fillStyle="#415466";
+        ctx.fillRect(x+i*92,379,77,10);
+        ctx.fillStyle="#8de3c4";ctx.fillRect(x+i*92,379,77*covered,10);
+      });
+    }
+    line("소화 원리",393,28,s.ink);
+    line(tool.principle,445,32,"#d3e3ec",5);
+    button("다른 용구 선택","change",738,"default",x,413);
+    button("대피하기","exit",738,"danger",x+455,413);
+  }else if(drill.page==="result"){
+    const r=drill.result;
+    line(r.title,94,45,r.ink,1);
+    line(r.detail,177,34,"#d3e3ec",5);
+    line("소화 원리",410,28,s.ink);
+    line(equipment[r.key].principle,458,32,"#d3e3ec",5);
+    button("다시 연습","retry",738,"primary",x,413);
+    button("훈련 선택","menu",738,"default",x+455,413);
+  }else{
+    line("훈련 기록",94,45,"#f0f6fa",1);
+    drill.records.forEach((r,i)=>line(scenarios[i].title+" · "+(r?.title??"아직 연습 전"),207+i*111,37,r?.ink??"#d3e3ec",2));
+    button("훈련 선택","menu",738,"default");
+  }
+  state.scene.panelTexture(panel);
+}
+
+mount();
+
+})();
+</script>
+</body>
+</html>
+
